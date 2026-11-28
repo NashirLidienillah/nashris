@@ -52,31 +52,27 @@
 
             <!-- Action Buttons -->
             <div class="grid grid-cols-2 gap-3">
-                <form action="{{ route('employee.attendance.clock-in') }}" method="POST">
-                    @csrf
-                    <button type="submit"
-                        @if($todayAttendance && $todayAttendance->clock_in) disabled @endif
-                        class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white transition flex items-center justify-center gap-2
-                            {{ ($todayAttendance && $todayAttendance->clock_in)
-                                ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
-                                : 'bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 active:scale-95' }}">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" /></svg>
-                        <span>{{ ($todayAttendance && $todayAttendance->clock_in) ? 'Clocked In' : 'Clock In' }}</span>
-                    </button>
-                </form>
+                <button type="button"
+                    @click="$dispatch('open-attendance-modal', { mode: 'clock-in' })"
+                    @if($todayAttendance && $todayAttendance->clock_in) disabled @endif
+                    class="w-full py-2.5 px-4 min-h-[44px] rounded-xl text-xs font-bold text-white transition flex items-center justify-center gap-2
+                        {{ ($todayAttendance && $todayAttendance->clock_in)
+                            ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
+                            : 'bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 active:scale-95' }}">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" /></svg>
+                    <span>{{ ($todayAttendance && $todayAttendance->clock_in) ? 'Clocked In' : 'Clock In' }}</span>
+                </button>
 
-                <form action="{{ route('employee.attendance.clock-out') }}" method="POST">
-                    @csrf
-                    <button type="submit"
-                        @if(! $todayAttendance || ! $todayAttendance->clock_in || $todayAttendance->clock_out) disabled @endif
-                        class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white transition flex items-center justify-center gap-2
-                            {{ (! $todayAttendance || ! $todayAttendance->clock_in || $todayAttendance->clock_out)
-                                ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
-                                : 'bg-rose-600 hover:bg-rose-700 shadow-md shadow-rose-600/20 active:scale-95' }}">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
-                        <span>{{ ($todayAttendance && $todayAttendance->clock_out) ? 'Clocked Out' : 'Clock Out' }}</span>
-                    </button>
-                </form>
+                <button type="button"
+                    @click="$dispatch('open-attendance-modal', { mode: 'clock-out' })"
+                    @if(! $todayAttendance || ! $todayAttendance->clock_in || $todayAttendance->clock_out) disabled @endif
+                    class="w-full py-2.5 px-4 min-h-[44px] rounded-xl text-xs font-bold text-white transition flex items-center justify-center gap-2
+                        {{ (! $todayAttendance || ! $todayAttendance->clock_in || $todayAttendance->clock_out)
+                            ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
+                            : 'bg-rose-600 hover:bg-rose-700 shadow-md shadow-rose-600/20 active:scale-95' }}">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
+                    <span>{{ ($todayAttendance && $todayAttendance->clock_out) ? 'Clocked Out' : 'Clock Out' }}</span>
+                </button>
             </div>
         </div>
 
@@ -163,4 +159,6 @@
             </table>
         </div>
     </div>
+
+    <x-attendance-camera-modal :officeSetting="$officeSetting" :employee="$employee" />
 </x-app-layout>

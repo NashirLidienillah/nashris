@@ -35,6 +35,7 @@ class UpdateEmployeeRequest extends FormRequest
             'contract_end_date' => ['nullable', 'required_unless:contract_type,PKWTT', 'date', 'after_or_equal:join_date'],
             'base_salary' => ['required', 'numeric', 'min:0'],
             'allowance_fixed' => ['required', 'numeric', 'min:0'],
+            'is_wfh_allowed' => ['nullable', 'boolean'],
         ];
     }
 }

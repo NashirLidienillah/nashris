@@ -64,8 +64,9 @@
                         <th class="py-3 px-4">Masuk</th>
                         <th class="py-3 px-4">Keluar</th>
                         <th class="py-3 px-4">Keterlambatan</th>
+                        <th class="py-3 px-4">Lokasi &amp; Keamanan</th>
                         <th class="py-3 px-4">Status</th>
-                        <th class="py-3 px-6 text-right">Catatan</th>
+                        <th class="py-3 px-6 text-right">Bukti &amp; Catatan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -97,16 +98,68 @@
                                     <span class="text-slate-400">-</span>
                                 @endif
                             </td>
+                            <td class="py-3.5 px-4 whitespace-nowrap">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    @if($item->employee?->is_wfh_allowed)
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                                            WFH
+                                        </span>
+                                    @elseif($item->clock_in_distance_meters !== null)
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            {{ $item->clock_in_distance_meters }}m dari kantor
+                                        </span>
+                                    @else
+                                        <span class="text-slate-400 text-[11px]">-</span>
+                                    @endif
+
+                                    @if($item->is_suspicious)
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                            Perlu Tinjauan
+                                        </span>
+                                    @endif
+                                </div>
+                            </td>
                             <td class="py-3.5 px-4">
                                 <x-status-badge :status="$item->status" />
                             </td>
-                            <td class="py-3.5 px-6 text-right text-slate-500 max-w-xs truncate">
-                                {{ $item->notes ?? '-' }}
+                            <td class="py-3.5 px-6 text-right whitespace-nowrap">
+                                <div class="inline-flex items-center justify-end gap-2">
+                                    @if($item->notes)
+                                        <span class="text-slate-500 max-w-[140px] truncate" title="{{ $item->notes }}">{{ $item->notes }}</span>
+                                    @endif
+                                    @if($item->clock_in_photo_path || $item->clock_in_lat !== null || $item->is_suspicious)
+                                        <button type="button"
+                                                @click="$dispatch('open-proof-modal', {
+                                                    employeeName: @js($item->employee->user->name ?? '-'),
+                                                    employeeCode: @js($item->employee->employee_code ?? '-'),
+                                                    date: '{{ $item->date->translatedFormat('d M Y') }}',
+                                                    clockIn: @js($item->clock_in ?? ''),
+                                                    clockOut: @js($item->clock_out ?? ''),
+                                                    clockInLat: @js($item->clock_in_lat),
+                                                    clockInLng: @js($item->clock_in_lng),
+                                                    clockInDistance: @js($item->clock_in_distance_meters),
+                                                    clockInPhotoUrl: @js($item->clock_in_photo_path ? route('attendance.photo', [$item, 'in']) : null),
+                                                    clockOutLat: @js($item->clock_out_lat),
+                                                    clockOutLng: @js($item->clock_out_lng),
+                                                    clockOutDistance: @js($item->clock_out_distance_meters),
+                                                    clockOutPhotoUrl: @js($item->clock_out_photo_path ? route('attendance.photo', [$item, 'out']) : null),
+                                                    ipAddress: @js($item->ip_address ?? '-'),
+                                                    isSuspicious: @js((bool) $item->is_suspicious),
+                                                    suspiciousReason: @js($item->suspicious_reason ?? '')
+                                                })"
+                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-200 hover:bg-indigo-50 text-xs font-semibold text-indigo-700 bg-white transition shadow-2xs">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                                            <span>Lihat Bukti</span>
+                                        </button>
+                                    @elseif(! $item->notes)
+                                        <span class="text-slate-400">-</span>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-8">
+                            <td colspan="9" class="py-8">
                                 <x-empty-state title="Tidak ada catatan presensi" description="Tidak ditemukan riwayat kehadiran anggota tim sesuai filter yang ditentukan." />
                             </td>
                         </tr>
@@ -121,4 +174,6 @@
             </div>
         @endif
     </div>
+
+    <x-attendance-proof-modal />
 </x-app-layout>

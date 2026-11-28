@@ -37,6 +37,7 @@ class Employee extends Model
         'contract_end_date',
         'base_salary',
         'allowance_fixed',
+        'is_wfh_allowed',
     ];
 
     protected function casts(): array
@@ -46,6 +47,7 @@ class Employee extends Model
             'contract_end_date' => 'date',
             'base_salary' => 'decimal:2',
             'allowance_fixed' => 'decimal:2',
+            'is_wfh_allowed' => 'boolean',
         ];
     }
 

@@ -39,7 +39,7 @@ class Phase4AttendanceAndLeaveTest extends TestCase
 
         // Ensure clean attendance & leave request slate for testing dates
         Attendance::where('employee_id', $this->budiEmp->id)
-            ->whereIn('date', ['2026-11-23', '2026-12-01', '2026-12-02', '2026-12-03'])
+            ->whereIn('date', ['2026-11-23', '2026-12-01', '2026-12-02', '2026-12-03', Carbon::today()->toDateString()])
             ->delete();
 
         LeaveRequest::where('employee_id', $this->budiEmp->id)->delete();
@@ -48,6 +48,19 @@ class Phase4AttendanceAndLeaveTest extends TestCase
             ['employee_id' => $this->budiEmp->id, 'year' => 2026],
             ['total_quota' => 12, 'used_quota' => 0, 'remaining_quota' => 12]
         );
+    }
+
+    protected function validClockPayload(array $extra = []): array
+    {
+        $setting = \App\Models\OfficeSetting::current();
+        $pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+        return array_merge([
+            'latitude' => $setting?->office_latitude ?? -6.033861,
+            'longitude' => $setting?->office_longitude ?? 106.082417,
+            'photo' => 'data:image/png;base64,' . $pngBase64,
+            'device_hash' => 'DEV-PHASE4-TEST',
+        ], $extra);
     }
 
     public function test_employee_can_view_attendance_page(): void
@@ -64,9 +77,9 @@ class Phase4AttendanceAndLeaveTest extends TestCase
         $onTime = Carbon::parse('2026-11-23 08:05:00');
         Carbon::setTestNow($onTime);
 
-        $response = $this->actingAs($this->budiUser)->post(route('employee.attendance.clock-in'), [
+        $response = $this->actingAs($this->budiUser)->post(route('employee.attendance.clock-in'), $this->validClockPayload([
             'notes' => 'Tiba tepat waktu di kantor',
-        ]);
+        ]));
 
         $response->assertSessionHas('success');
 
@@ -86,9 +99,9 @@ class Phase4AttendanceAndLeaveTest extends TestCase
         $lateTime = Carbon::parse('2026-11-23 08:25:00');
         Carbon::setTestNow($lateTime);
 
-        $response = $this->actingAs($this->budiUser)->post(route('employee.attendance.clock-in'), [
+        $response = $this->actingAs($this->budiUser)->post(route('employee.attendance.clock-in'), $this->validClockPayload([
             'notes' => 'Macet di jalan tol',
-        ]);
+        ]));
 
         $response->assertSessionHas('success');
 
@@ -108,10 +121,10 @@ class Phase4AttendanceAndLeaveTest extends TestCase
         Carbon::setTestNow($time);
 
         // First Clock In
-        $this->actingAs($this->budiUser)->post(route('employee.attendance.clock-in'));
+        $this->actingAs($this->budiUser)->post(route('employee.attendance.clock-in'), $this->validClockPayload());
 
         // Second Clock In Attempt
-        $response = $this->actingAs($this->budiUser)->post(route('employee.attendance.clock-in'));
+        $response = $this->actingAs($this->budiUser)->post(route('employee.attendance.clock-in'), $this->validClockPayload());
         $response->assertSessionHas('error');
 
         Carbon::setTestNow();
@@ -122,13 +135,13 @@ class Phase4AttendanceAndLeaveTest extends TestCase
         // Clock In first
         $inTime = Carbon::parse('2026-11-23 08:00:00');
         Carbon::setTestNow($inTime);
-        $this->actingAs($this->budiUser)->post(route('employee.attendance.clock-in'));
+        $this->actingAs($this->budiUser)->post(route('employee.attendance.clock-in'), $this->validClockPayload());
 
         // Clock Out at 17:05:00
         $outTime = Carbon::parse('2026-11-23 17:05:00');
         Carbon::setTestNow($outTime);
 
-        $response = $this->actingAs($this->budiUser)->post(route('employee.attendance.clock-out'));
+        $response = $this->actingAs($this->budiUser)->post(route('employee.attendance.clock-out'), $this->validClockPayload());
         $response->assertSessionHas('success');
 
         $this->assertDatabaseHas('attendances', [

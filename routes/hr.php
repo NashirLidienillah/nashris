@@ -6,6 +6,7 @@ use App\Http\Controllers\HR\DashboardController as HRDashboardController;
 use App\Http\Controllers\HR\DepartmentController;
 use App\Http\Controllers\HR\EmployeeController;
 use App\Http\Controllers\HR\LeaveApprovalController;
+use App\Http\Controllers\HR\OfficeSettingController;
 use App\Http\Controllers\HR\PayrollController;
 use App\Http\Controllers\HR\PositionController;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,10 @@ Route::middleware(['auth', 'password.changed', 'role:hr'])->prefix('hr')->name('
     // Attendance Management & Correction
     Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
     Route::put('/attendance/{attendance}', [AttendanceController::class, 'update'])->name('attendance.update');
+
+    // Office Location & Geofencing Settings
+    Route::get('/office-settings', [OfficeSettingController::class, 'index'])->name('office-settings.index');
+    Route::put('/office-settings', [OfficeSettingController::class, 'update'])->name('office-settings.update');
 
     // Leave Management & Step 2 Final Approval
     Route::get('/leaves', [LeaveApprovalController::class, 'index'])->name('leaves.index');

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\ForcePasswordChangeController;
+use App\Http\Controllers\Shared\AttendancePhotoController;
 use App\Http\Controllers\Shared\LeaveAttachmentController;
 use App\Http\Controllers\Shared\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,11 @@ Route::middleware(['auth', 'password.changed'])->group(function () {
 
     // Secure Leave Attachment Viewer (Protected by LeaveRequestPolicy Anti-IDOR)
     Route::get('/leaves/{leave}/attachment', [LeaveAttachmentController::class, 'show'])->name('leaves.attachment');
+
+    // Secure Attendance Selfie Viewer (Protected by AttendancePolicy Anti-IDOR)
+    Route::get('/attendance/{attendance}/photo/{type}', [AttendancePhotoController::class, 'show'])
+        ->whereIn('type', ['in', 'out'])
+        ->name('attendance.photo');
 
     Route::get('/dashboard', function () {
         $user = auth()->user();

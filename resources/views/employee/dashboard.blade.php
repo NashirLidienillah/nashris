@@ -53,29 +53,25 @@
             </div>
 
             <div class="grid grid-cols-2 gap-3">
-                <form action="{{ route('employee.attendance.clock-in') }}" method="POST">
-                    @csrf
-                    <button type="submit"
-                        @if($todayAttendance && $todayAttendance->clock_in) disabled @endif
-                        class="w-full py-2.5 min-h-[44px] rounded-xl text-xs font-bold text-white transition flex items-center justify-center gap-1.5
-                            {{ ($todayAttendance && $todayAttendance->clock_in)
-                                ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
-                                : 'bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 active:scale-95' }}">
-                        <span>{{ ($todayAttendance && $todayAttendance->clock_in) ? 'Clocked In' : 'Clock In' }}</span>
-                    </button>
-                </form>
+                <button type="button"
+                    @click="$dispatch('open-attendance-modal', { mode: 'clock-in' })"
+                    @if($todayAttendance && $todayAttendance->clock_in) disabled @endif
+                    class="w-full py-2.5 min-h-[44px] rounded-xl text-xs font-bold text-white transition flex items-center justify-center gap-1.5
+                        {{ ($todayAttendance && $todayAttendance->clock_in)
+                            ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
+                            : 'bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 active:scale-95' }}">
+                    <span>{{ ($todayAttendance && $todayAttendance->clock_in) ? 'Clocked In' : 'Clock In' }}</span>
+                </button>
 
-                <form action="{{ route('employee.attendance.clock-out') }}" method="POST">
-                    @csrf
-                    <button type="submit"
-                        @if(! $todayAttendance || ! $todayAttendance->clock_in || $todayAttendance->clock_out) disabled @endif
-                        class="w-full py-2.5 min-h-[44px] rounded-xl text-xs font-bold text-white transition flex items-center justify-center gap-1.5
-                            {{ (! $todayAttendance || ! $todayAttendance->clock_in || $todayAttendance->clock_out)
-                                ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
-                                : 'bg-rose-600 hover:bg-rose-700 shadow-md shadow-rose-600/20 active:scale-95' }}">
-                        <span>{{ ($todayAttendance && $todayAttendance->clock_out) ? 'Clocked Out' : 'Clock Out' }}</span>
-                    </button>
-                </form>
+                <button type="button"
+                    @click="$dispatch('open-attendance-modal', { mode: 'clock-out' })"
+                    @if(! $todayAttendance || ! $todayAttendance->clock_in || $todayAttendance->clock_out) disabled @endif
+                    class="w-full py-2.5 min-h-[44px] rounded-xl text-xs font-bold text-white transition flex items-center justify-center gap-1.5
+                        {{ (! $todayAttendance || ! $todayAttendance->clock_in || $todayAttendance->clock_out)
+                            ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
+                            : 'bg-rose-600 hover:bg-rose-700 shadow-md shadow-rose-600/20 active:scale-95' }}">
+                    <span>{{ ($todayAttendance && $todayAttendance->clock_out) ? 'Clocked Out' : 'Clock Out' }}</span>
+                </button>
             </div>
         </div>
 
@@ -135,4 +131,6 @@
             </div>
         </div>
     </div>
+
+    <x-attendance-camera-modal :officeSetting="$officeSetting" :employee="$employee" />
 </x-app-layout>

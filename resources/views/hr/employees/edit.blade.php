@@ -174,6 +174,17 @@
                         <input type="number" name="allowance_fixed" value="{{ old('allowance_fixed', (int)$employee->allowance_fixed) }}" required min="0" step="50000"
                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-slate-900 font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
                     </div>
+
+                    <div class="md:col-span-2 pt-2 border-t border-slate-100">
+                        <label class="flex items-start gap-3 cursor-pointer p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 transition">
+                            <input type="checkbox" name="is_wfh_allowed" value="1" {{ old('is_wfh_allowed', $employee->is_wfh_allowed) ? 'checked' : '' }}
+                                   class="mt-0.5 w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                            <div>
+                                <span class="block text-xs font-bold text-slate-900">Izinkan Presensi Remote / WFH (Bebas Radius Geofencing)</span>
+                                <span class="block text-[11px] text-slate-500 mt-0.5">Jika diaktifkan, karyawan ini dapat melakukan Clock-In/Out dari luar radius lokasi kantor (jika kebijakan bypass WFH diaktifkan).</span>
+                            </div>
+                        </label>
+                    </div>
                 </div>
             </div>
 

@@ -104,6 +104,7 @@ class EmployeeController extends Controller
             'contract_end_date' => $validated['contract_type'] === 'PKWTT' ? null : ($validated['contract_end_date'] ?? null),
             'base_salary' => $validated['base_salary'],
             'allowance_fixed' => $validated['allowance_fixed'],
+            'is_wfh_allowed' => $request->boolean('is_wfh_allowed'),
         ];
 
         $documents = [
@@ -176,6 +177,7 @@ class EmployeeController extends Controller
             'contract_end_date' => $validated['contract_type'] === 'PKWTT' ? null : ($validated['contract_end_date'] ?? null),
             'base_salary' => $validated['base_salary'],
             'allowance_fixed' => $validated['allowance_fixed'],
+            'is_wfh_allowed' => $request->boolean('is_wfh_allowed'),
         ];
 
         $this->employeeService->updateEmployee($employee, $userData, $employeeData);

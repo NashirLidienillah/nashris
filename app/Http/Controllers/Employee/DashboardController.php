@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Employee;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\OfficeSetting;
 use Carbon\Carbon;
 use Illuminate\View\View;
 
@@ -23,6 +24,8 @@ class DashboardController extends Controller
             ->limit(5)
             ->get() : collect();
 
-        return view('employee.dashboard', compact('employee', 'todayAttendance', 'leaveBalance', 'recentAttendances'));
+        $officeSetting = OfficeSetting::current();
+
+        return view('employee.dashboard', compact('employee', 'todayAttendance', 'leaveBalance', 'recentAttendances', 'officeSetting'));
     }
 }

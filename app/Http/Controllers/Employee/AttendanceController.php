@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Employee;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Employee\ClockInRequest;
+use App\Http\Requests\Employee\ClockOutRequest;
 use App\Models\Attendance;
+use App\Models\OfficeSetting;
 use App\Services\AttendanceService;
 use Carbon\Carbon;
 use Exception;
@@ -45,7 +47,9 @@ class AttendanceController extends Controller
             'absent' => $attendances->where('status', 'Absent')->count(),
         ];
 
-        return view('employee.attendance.index', compact('employee', 'todayAttendance', 'attendances', 'selectedMonth', 'summary'));
+        $officeSetting = OfficeSetting::current();
+
+        return view('employee.attendance.index', compact('employee', 'todayAttendance', 'attendances', 'selectedMonth', 'summary', 'officeSetting'));
     }
 
     public function clockIn(ClockInRequest $request): RedirectResponse
@@ -56,7 +60,13 @@ class AttendanceController extends Controller
         Gate::authorize('clock', $employee);
 
         try {
-            $attendance = $this->attendanceService->clockIn($employee, $request->ip(), $request->input('notes'));
+            $attendance = $this->attendanceService->clockIn(
+                $employee,
+                $request->ip(),
+                $request->input('notes'),
+                null,
+                $request->only(['latitude', 'longitude', 'photo', 'device_hash'])
+            );
             $lateInfo = $attendance->late_minutes > 0 ? " (Terlambat {$attendance->late_minutes} menit)" : "";
 
             return back()->with('success', "Clock-In berhasil dicatat pada pukul {$attendance->clock_in}{$lateInfo}. Selamat bekerja!");
@@ -65,7 +75,7 @@ class AttendanceController extends Controller
         }
     }
 
-    public function clockOut(Request $request): RedirectResponse
+    public function clockOut(ClockOutRequest $request): RedirectResponse
     {
         $employee = auth()->user()->employee;
         abort_if(! $employee, 403, 'Profil karyawan tidak ditemukan.');
@@ -73,7 +83,12 @@ class AttendanceController extends Controller
         Gate::authorize('clock', $employee);
 
         try {
-            $attendance = $this->attendanceService->clockOut($employee);
+            $attendance = $this->attendanceService->clockOut(
+                $employee,
+                null,
+                $request->ip(),
+                $request->only(['latitude', 'longitude', 'photo', 'device_hash'])
+            );
 
             return back()->with('success', "Clock-Out berhasil dicatat pada pukul {$attendance->clock_out}. Terima kasih atas dedikasi Anda hari ini!");
         } catch (Exception $e) {

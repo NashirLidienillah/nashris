@@ -59,8 +59,8 @@ class DatabaseSeeder extends Seeder
                     'description' => 'Manajemen talenta, kompensasi & benefit, hubungan industrial, pelatihan karyawan, dan operasional umum kantor.',
                     'positions' => [
                         ['title' => 'VP of Human Resources', 'salary' => 25000000],
-                        ['title' => 'HR Manager', 'salary' => 18000000],
-                        ['title' => 'Talent Acquisition Specialist', 'salary' => 11000000],
+                        ['title' => 'HR Manager', 'salary' => 15000000],
+                        ['title' => 'Talent Acquisition Specialist', 'salary' => 11500000],
                         ['title' => 'Compensation & Benefits Specialist', 'salary' => 10500000],
                         ['title' => 'People & Organization Development Specialist', 'salary' => 9500000],
                         ['title' => 'General Affairs & Facilities Officer', 'salary' => 7500000],
@@ -103,8 +103,8 @@ class DatabaseSeeder extends Seeder
                         ['title' => 'Marketing Communications Manager', 'salary' => 17000000],
                         ['title' => 'Digital Marketing & Growth Specialist', 'salary' => 11500000],
                         ['title' => 'Brand & Creative Designer', 'salary' => 9500000],
-                        ['title' => 'Public Relations Specialist', 'salary' => 9000000],
-                        ['title' => 'Social Media & Content Creator', 'salary' => 7500000],
+                        ['title' => 'Public Relations Specialist', 'salary' => 6500000],
+                        ['title' => 'Social Media & Content Creator', 'salary' => 5500000],
                     ],
                 ],
                 [
@@ -262,6 +262,9 @@ class DatabaseSeeder extends Seeder
                     ]
                 );
             }
+
+            // Default Office Location & Geofencing Settings
+            $this->call(OfficeSettingSeeder::class);
         });
     }
 }
